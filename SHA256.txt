@@ -1,1 +1,1 @@
-8ec41116fbb509b955d3bbc7dc5cc66144ba3ad9cf58e6fe603b018538b60e08  VioletVisuals-1.0-Release-r3-Fabric-1.21.11.jar
+357cec08441204bad797d3d2088110f8e6597fa09b0e46480fd8a9ac7437d12c  VioletVisuals-1.0-Release-r4-Fabric-1.21.11.jar
