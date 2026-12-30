@@ -1,0 +1,64 @@
+﻿ID	Параметры	Ключи Opt
+zoom	Зум на C, Колесо зума, Зум, кратность	ZOOM, WHEEL, POWERZOOM
+targetesp	Видимая цель, Форма, Радиус, Вращение, Размер частиц	TARGET, MODE, RADIUS, RATE, DOT
+targethud	Карточка цели	CARD
+hitparticles	Частицы атаки, Фигура, Количество, Разлёт	HIT, KIND, NUM, POWER
+hitsound	Звук атаки, Громкость	SOUND, VOLUME
+hitmarker	Метка атаки	MARK
+damage	Изменение HP	DMG
+combo	Серия атак	COMBO
+totemcounter	Тотемы	TOTEMS
+pearlcounter	Жемчуг	PEARLS
+combattimer	Таймер боя, В бою, сек	COMBAT, SECONDS
+potionwarning	Конец эффекта	POTWARN
+lowhp	Мало здоровья	LOWHP
+attackindicator	Готовность удара	ARC
+friends	Друзья, Друг на СКМ, Вход друзей	FRIENDS, MIDDLE, ROSTER
+mentions	Упоминания	MENTION
+chatsound	Звук чата	CHIME
+chathistory	Журнал чата	HISTORY
+chattime	Время в чате	CLOCKCHAT
+itemstyler	Рамка предмета	ITEM
+inventoryhud	Инвентарь, Сетка слотов, Масштаб, %	INV, GRID, SCALE, VX, VY
+cooldowns	КД на предметах, Таблица КД, Прогресс КД, Фон таймеров, Строк КД	CD, TABLE, BARS, COP, ROWS, TX, TY, ZOOM5
+armorhud	Прочность брони, Броня, Фон брони, Порог износа	ARMOR, DUR, AOP, WARN, AX, AY, ZOOM1
+effects	Эффекты, Эффекты, Фон эффектов	EFFECTS, EMODE, EOP, EX, EY, ZOOM2
+watermark	Логотип и FPS, Часы, Фон FPS	INFO, CLOCK, OP, IX, IY, ZOOM0
+coords	Координаты, Плавные XYZ, Знаков XYZ	COORD, PRECISE, DIGITS
+speed	Скорость, Скрыть 0 BPS	VELOCITY, SMART
+compass	Направление	COMPASS
+session	Время игры	SESSION
+keystrokes	WASD и CPS	KEYSHOW, PX7, PY7, ZOOM7
+keybinds	Активные клавиши	BINDS, PX8, PY8, ZOOM8
+notifications	Уведомления, Уведомления сверху	NOTIFY, ISLAND, PX9, PY9, ZOOM9
+hotbar	Хотбар, Стиль слотов	BAR, STYLEBAR, BX, BY, ZOOM3
+crosshair	Прицел, Форма, Размер	AIM, SHAPE, SIZE
+monitor	Время отрисовки	MONITOR
+fpsgraph	График FPS	FPSLINE
+pinggraph	График пинга	PINGLINE
+statistics	Путь и урон	STATS
+pet	Питомец, Сторона, Дистанция, Высота спутника, Темп питомца, Размер спутника	PET, PETSIDE, PETSPACE, PETHEIGHT, PETPACE, PETSIZE
+wings	Крылья	WINGS
+halo	Нимб	HALO
+crown	Корона	CROWN
+crystals	Кристаллы	CRYSTAL
+chinahat	Коническая шляпа, Высота, Радиус, От первого лица, Непрозрачность	HAT, HIGH, WIDE, FIRST, TRANS
+trails	След игрока, Свои стрелы, Длина следа, Затухание	TRAIL, ARROW, LEN, FADE
+jumpcircles	Круг прыжка, Узор, Скорость, Длительность	JUMP, WAVE, EXPAND, LIFE
+hands	Своя анимация, Вторая рука, Вторая X, Вторая Y, Вторая Z, Стиль, Скорость взмаха, Рука X, Рука Y, Рука Z	HAND, OFFHAND, OX, OY, OZ, STYLE, SPEED, X, Y, Z
+totemanimation	Тотем, Размер тотема, Высота тотема	TOTEMFX, TSIZE, TPOS
+eating	Анимация еды	EAT
+cameratilt	Наклон камеры	TILT
+bobbing	Своя качка, Сила качки	BOB, DEPTH
+footsteps	Звук шагов, Гул под землёй	STEPSFX, ECHO
+steps	Пыль шагов	STEPS
+water	Всплеск воды, Под водой	WATER, BUBBLE
+seasons	Сезон, Листва и трава, Мороз, Пар дыхания, Следы шагов, Цвет сезона	SEASON, TINT, TINTICE, BREATH, TRACKS, THEMEUI
+weather	Осадки, Снегопад, Снежинки, Размер, Скорость, Ветер, Вращение, Яркость, Рисунок, Капли на экране, Брызги дождя, Звук дождя	WEATHER, SNOW, COUNT, FLAKE, FALL, WIND, SPIN, ALPHA, DETAIL, FLAIR, SPLASH, DROPS
+ambientparticles	Частицы, Количество, Скорость, Частицы сезона	AMB, AMOUNT, DRIFT, BLOOM
+ambientsounds	Шум ветра, Птицы, Громкость мира	WINDNOISE, BIRDS, NATUREVOL
+sky	Своё небо, Время суток, Палитра, Звёзды, Свечение, Смена суток, Цикл, мин, Сияние, Звездопад	SKY, HOUR, THEME, STARS, SUNSET, CYCLE, DAYMIN, AURORA, METEOR
+fog	Цвет тумана, Сила оттенка, Туман R, Туман G, Туман B	FOG, FOGMIX, FOGR, FOGG, FOGB
+performance	Пауза 3D в фоне, Автонагрузка, Качество	AFK, ADAPT, QUALITY
+visualmenu	Направляющие, Стиль экранов, Стартовое меню, Фон из РП, Фон меню, Звук меню, Заголовки HUD, Плавность, Тема, Режим, Первый R, Первый G, Первый B, Второй R, Второй G, Второй B, Скорость, Фон меню, Фон виджетов, Фон сумки	GUIDES, PANELS, PLACEMENT, IMAGE, MENU, BUTTON, FROST, SMOOTH, GRAD, COLOR, R, G, B, R2, G2, B2, PULSE, GLASS, PANEL, IOP, PX6, PY6, ZOOM6, PX10, PY10, ZOOM10
+nameprotect	Локальная замена имени и ранга, F8 и /nameprotect	

@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "ua.violet.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SkyMixin",
+    "LiteCodecMixin", "LitePlayMixin",
+    "ControlKeysMixin", "AnnouncementMixin",
+    "TitleMixin",
+    "TitleButtonMixin",
+    "TotemMixin",
+    "MouseMixin",
+    "WeatherMixin",
+    "HandMixin",
+    "AttackMixin",
+    "FogColorMixin",
+    "CooldownEntryMixin",
+    "CooldownManagerMixin",
+    "StackOverlayMixin",
+    "HudMixin",
+    "PlantMixin",
+    "BackdropMixin",
+    "ZoomMixin",
+    "JournalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

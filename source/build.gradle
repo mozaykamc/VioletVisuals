@@ -1,0 +1,70 @@
+import groovy.json.JsonSlurper
+plugins { id 'base' }
+version='1.0.4'
+def cache=file(findProperty('mcCache') ?: '.build')
+def out=file('build/classes/main')
+def tests=file('build/classes/tests')
+def cp=files(new File(cache,'client-intermediary.jar'),fileTree(new File(cache,'libs')){include '*.jar'})
+def fetch={String url,File target ->
+ if(target.isFile())return
+ target.parentFile.mkdirs()
+ def tmp=new File(target.path+'.part')
+ new URI(url).toURL().withInputStream{input->tmp.withOutputStream{it<<input}}
+ java.nio.file.Files.move(tmp.toPath(),target.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+}
+tasks.register('prepareClient'){
+ doLast{
+ def fabric='https://maven.fabricmc.net/net/fabricmc/'
+ fetch('https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.40.0/ecj-3.40.0.jar',new File(cache,'ecj.jar'))
+ if(new File(cache,'client-intermediary.jar').exists() && new File(cache,'libs/fabric-loader.jar').exists())return
+ fetch('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',new File(cache,'manifest.json'))
+ def json=new JsonSlurper()
+ fetch(json.parse(new File(cache,'manifest.json')).versions.find{it.id=='1.21.11'}.url,new File(cache,'version.json'))
+ def v=json.parse(new File(cache,'version.json'))
+ fetch(v.downloads.client.url,new File(cache,'client.jar'))
+ v.libraries.each{lib->def a=lib.downloads.artifact
+ if(a&&!a.path.contains('natives-'))fetch(a.url,new File(cache,'libs/'+a.path.tokenize('/').last()))}
+ ['intermediary.jar':'intermediary/1.21.11/intermediary-1.21.11-v2.jar','remapper.jar':'tiny-remapper/0.13.1/tiny-remapper-0.13.1-fat.jar','libs/fabric-loader.jar':'fabric-loader/0.18.4/fabric-loader-0.18.4.jar','libs/mixin.jar':'sponge-mixin/0.17.0+mixin.0.8.7/sponge-mixin-0.17.0+mixin.0.8.7.jar'].each{k,path->fetch(fabric+path,new File(cache,k))}
+ def mapping=new File(cache,'intermediary.tiny')
+ new java.util.zip.ZipFile(new File(cache,'intermediary.jar')).withCloseable{z->mapping.bytes=z.getInputStream(z.getEntry('mappings/mappings.tiny')).bytes}
+ project.javaexec{classpath=files(new File(cache,'remapper.jar')); mainClass='net.fabricmc.tinyremapper.Main';args new File(cache,'client.jar'),new File(cache,'client-intermediary.jar'),mapping,'official','intermediary','--ignoreConflicts'}
+ }
+}
+tasks.register('compileMod'){
+ dependsOn 'prepareClient'
+ doLast{
+ [main:out,test:tests].each{kind,dest->
+ delete dest
+ dest.mkdirs()
+ project.javaexec{classpath=files(new File(cache,'ecj.jar'));mainClass='org.eclipse.jdt.internal.compiler.batch.Main'
+ args '-21','-proc:none','-encoding','UTF-8','-cp',files(cp,out).asPath,'-d',dest
+ args fileTree("src/${kind}/java"){include '**/*.java'}.files*.absolutePath}
+ }
+ }
+}
+tasks.register('testMod'){
+ dependsOn 'compileMod'
+ doLast{['ua.nameprotect.NameMaskTest','ua.nameprotect.LocalCommandTest','ua.violet.VisualConfigTest','ua.violet.FeatureTest'].each{entry->
+ project.javaexec{classpath=files(cp,out,tests);mainClass=entry}
+ }}
+}
+tasks.register('jar',Jar){
+ dependsOn 'testMod'
+ archiveFileName="VioletVisuals-1.0-Release-r4-Fabric-1.21.11.jar"
+ destinationDirectory=file('build/libs')
+ from out
+ from 'src/main/resources'
+ from 'LICENSE'
+}
+assemble.dependsOn jar
+
+tasks.register('personalJar',Jar){
+ dependsOn 'testMod'
+ archiveFileName="VioletVisuals-1.0-Release-LiteAPI-Personal-r4-Fabric-1.21.11.jar"
+ destinationDirectory=file('build/libs')
+ from out
+ from 'src/main/resources'
+ from 'LICENSE'
+ from 'personal/violet-personal.flag'
+}
+// The personal preset is optional and is not part of the public release.

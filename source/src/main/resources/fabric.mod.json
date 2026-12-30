@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "violetvisuals",
+  "version": "1.0.4",
+  "name": "Violet Visuals 1.0 Release + LiteAPI",
+  "icon": "assets/violetvisuals/icon.png",
+  "description": "Client-only atmosphere and interface modules, with integrated NameProtect.",
+  "authors": [
+    "Violet Visuals"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ua.violet.VioletVisuals"
+    ]
+  },
+  "mixins": [
+    "nameprotect.mixins.json",
+    "violet.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "1.21.11",
+    "java": ">=21"
+  },
+  "license": "MIT",
+  "breaks": {
+    "localnameprotect": "*"
+  }
+}
