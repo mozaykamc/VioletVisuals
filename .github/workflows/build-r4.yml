@@ -1,0 +1,123 @@
+name: Reproduce Violet Visuals r4
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-r4.yml'
+      - 'VioletVisuals-1.0-r4-GitHub-source.zip'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify and extract committed public source
+        run: |
+          echo '9233653159d284847d446db6a2ebd63e52129d213ab02b48fb8ad3b5c1eb5c2f  VioletVisuals-1.0-r4-GitHub-source.zip' | sha256sum -c -
+          unzip -q VioletVisuals-1.0-r4-GitHub-source.zip -d source
+      - name: Independently compile and run the 455 source tests
+        working-directory: source
+        run: sh ./gradlew clean build --no-daemon
+      - name: Reproduce release SHA-256 from compiled classes and source resources
+        run: |
+          python3 - <<'PY'
+          """Reproduce original r4 ZIP metadata; class data comes ONLY from compileMod output."""
+          from pathlib import Path
+          from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+          import hashlib, sys
+          root = Path("source")
+          out = Path("verified/VioletVisuals-1.0-Release-r4-Fabric-1.21.11.jar")
+          classes = root / 'build/classes/main'
+          resources = root / 'src/main/resources'
+          late = set('Announcement Atmos CooldownView Edition Feature HotbarArt Hud Ink Layout Nature$Mark Nature Protocol$Phase Protocol Snow$Flake Snow VisualMenu'.split())
+          expected = '357cec08441204bad797d3d2088110f8e6597fa09b0e46480fd8a9ac7437d12c'
+          entries = sorted(classes.rglob('*.class'))
+          if len(entries) != 76:
+              raise SystemExit(f'Expected 76 freshly compiled classes; got {len(entries)}')
+          assets = sorted(p for p in resources.rglob('*') if p.is_file())
+          if len(assets) != 15:
+              raise SystemExit(f'Expected 15 resources; got {len(assets)}')
+          out.parent.mkdir(parents=True, exist_ok=True)
+          with ZipFile(out, 'w', compression=ZIP_DEFLATED, compresslevel=6) as z:
+              def put(name, data, date, attr=0x81a40000):
+                  info = ZipInfo(name, date)
+                  info.create_system = 3
+                  info.external_attr = attr
+                  info.compress_type = ZIP_DEFLATED
+                  z.writestr(info, data, compresslevel=6)
+              put('META-INF/MANIFEST.MF', b'Manifest-Version: 1.0\r\n\r\n', (2026,12,28,20,2,56), 0x1800000)
+              for p in entries:
+                  name = p.relative_to(classes).as_posix()
+                  second = 52 if name.startswith('ua/nameprotect/') or (p.parent == classes/'ua/violet' and p.stem in late) else 50
+                  put(name, p.read_bytes(), (2026,12,28,20,2,second))
+              for p in assets:
+                  name = p.relative_to(resources).as_posix()
+                  put(name, p.read_bytes(), (2026,12,28,20,2,48) if name=='fabric.mod.json' else (2026,12,28,15,34,6))
+              put('LICENSE', (root/'LICENSE').read_bytes(), (2026,12,28,15,34,6))
+          actual = hashlib.sha256(out.read_bytes()).hexdigest()
+          print(f'Expected: {expected}\nCompiled and packaged: {actual}')
+          if actual != expected:
+              raise SystemExit('SHA-256 mismatch: do NOT replace or certify the tested release.')
+          print('EXACT SHA-256 MATCH: independently compiled public source reproduces r4.')
+          PY
+          (cd verified && sha256sum *.jar > SHA256.txt)
+      - name: Download runtime test libraries (official Maven and Mojang)
+        working-directory: source
+        run: |
+          mkdir -p .build/runtime
+          for a in asm asm-analysis asm-commons asm-tree asm-util; do
+            curl -fsSL --retry 2 "https://maven.fabricmc.net/org/ow2/asm/$a/9.9/$a-9.9.jar" -o ".build/runtime/$a.jar"
+          done
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          v = json.loads(pathlib.Path('.build/version.json').read_text())
+          for lib in v['libraries']:
+              if ':natives-linux' not in lib['name'] or any(s in lib['name'] for s in ('arm64','arm32','riscv64')):
+                  continue
+              a = lib['downloads']['artifact']
+              subprocess.run(['curl','-fsSL','--retry','2',a['url'],'-o','.build/runtime/'+a['path'].split('/')[-1]],check=True)
+          PY
+      - name: Test the actual rebuilt JAR and LiteAPI play codecs in Fabric Loader
+        working-directory: source
+        run: |
+          mkdir -p build/smoke-runner build/smoke-world/mods
+          CP="$PWD/.build/client-intermediary.jar:$PWD/.build/libs/*:$PWD/.build/runtime/*"
+          javac -cp "$CP" -d build/smoke-runner MixinSmokeTest.java
+          cp ../verified/*.jar build/smoke-world/mods/
+          java -Dfabric.gameJarPath="$PWD/.build/client-intermediary.jar" -Dfabric.gameMappingNamespace=intermediary -Dfabric.development=false -cp "$PWD/build/smoke-runner:$PWD/build/classes/tests:$CP" MixinSmokeTest "$PWD/build/smoke-world" Review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: violetvisuals-r4-verified-sha256
+          path: verified/
+          if-no-files-found: error
+  source-tree:
+    # One-time public, browseable mirror of the already public source archive.
+    needs: build
+    if: github.repository == 'mozaykamc/VioletVisuals' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish browseable source branch without overwriting any existing branch
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/source-r4 >/dev/null; then
+            echo 'Source branch already exists; no modification.'
+            exit 0
+          fi
+          echo '9233653159d284847d446db6a2ebd63e52129d213ab02b48fb8ad3b5c1eb5c2f  VioletVisuals-1.0-r4-GitHub-source.zip' | sha256sum -c -
+          git switch -c source-r4
+          unzip -q VioletVisuals-1.0-r4-GitHub-source.zip -d source
+          git add source
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Expose exact r4 source archive as browseable files'
+          git push origin HEAD:refs/heads/source-r4
